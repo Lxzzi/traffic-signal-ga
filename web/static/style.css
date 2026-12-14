@@ -1,0 +1,137 @@
+/* 智能交通信号配时 · 可视化实验室 —— 参照 A 案例的浅底 + 深色代码面板风格 */
+
+:root{
+  --bg:#f5f6f0; --ink:#263c3c; --muted:#71817c; --teal:#167e72;
+  --line:#dce4db; --mint:#e4f0e8; --amber:#c98a1b; --red:#c0392b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Noto Sans SC',system-ui,'Microsoft YaHei',sans-serif;font-size:14px;line-height:1.6}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit}
+button,select{cursor:pointer}
+code{font-family:Consolas,monospace}
+
+/* ---------- 顶栏 ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+  padding:12px 26px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{font-size:28px}
+header h1{font-size:17px;font-weight:800;letter-spacing:.3px}
+header p{font-size:11px;color:var(--muted)}
+
+/* ---------- 介绍 ---------- */
+.hero{padding:22px 26px 0}
+.hero-card{background:linear-gradient(120deg,#eaf3ec,#f7f8f2);border:1px solid var(--line);
+  border-radius:12px;padding:18px 22px;max-width:1280px;margin:0 auto}
+.hero-card h2{font-size:18px;margin-bottom:8px;color:var(--teal)}
+.hero-card p{font-size:13px;color:#3c514e;margin-top:4px}
+.formula{background:#fff;border:1px dashed var(--teal);border-radius:6px;padding:1px 6px;color:var(--teal);font-family:Consolas,monospace}
+.hero-hint{color:var(--teal)!important;font-weight:600}
+
+/* ---------- 主网格：①②左大右小并排 + 其余模块竖排下方 ---------- */
+.lab{padding:18px 26px 30px;max-width:1280px;margin:0 auto}
+/* 顶部对齐：卡片按各自内容高度显示，不再被强行拉伸出大片空白 */
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+/* 卡片① 路口实时仿真：左列 */
+#card-map{grid-column:1;grid-row:1;width:100%;max-width:none;margin:0}
+/* 卡片② 场景·车流·算法：右列，高度随内容自适应 */
+#card-scene{grid-column:2;grid-row:1}
+/* 卡片③④⑤⑥⑦（收敛曲线/配时/对比/消融/北向）：各占满整行，竖排下方 */
+#card-convergence,#card-plan,#card-compare,#card-ablation,#card-north{grid-column:1 / -1}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card{padding:14px 16px}
+.panel-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.panel-top h3{font-size:14px;font-weight:700}
+.tag{font-size:10px;color:var(--teal);background:var(--mint);border-radius:20px;padding:2px 9px;font-family:Consolas,monospace}
+.hint{font-size:11px;color:var(--muted);margin-top:8px}
+
+.row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.row label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+select,input[type=number]{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;color:var(--ink)}
+input[type=number]{width:80px}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:7px 12px;transition:.15s;font-size:12px}
+button:hover{border-color:var(--teal);color:var(--teal)}
+button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+button.primary:hover{background:#11695f}
+.btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.condition-strip{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:8px 10px;background:var(--bg);border:1px dashed var(--line);border-radius:8px;font-size:11px;color:var(--muted)}
+.condition-strip b{color:var(--teal);font-family:Consolas,monospace;font-weight:700}
+
+/* 流量滑块 */
+.flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.flow-item{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.flow-item .dir{font-weight:700;font-size:13px;color:var(--teal)}
+.flow-item input{width:100%;margin:6px 0 2px}
+.flow-item .val{font-size:11px;color:var(--muted);font-family:Consolas,monospace}
+
+/* 路口 canvas —— junction-lab 原项目深色风格 */
+.map-card{background:#152b26;border-color:#152b26;color:#eef4ec}
+.map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.map-head h3{margin:0;color:#fff;font-size:15px}
+.map-head .tag{background:#2b463c;color:#cfe6d3}
+.map-status{color:#d6f783;font-size:13px;font-family:Consolas,monospace;font-weight:700}
+.map-wrap{position:relative;background:#20372f;border:1px solid #213a31;border-radius:8px;overflow:hidden}
+#intersection{display:block;width:100%;height:auto}
+.map-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.map-foot small{color:#c9dccd;font-family:Consolas,monospace;font-size:12px}
+.map-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-ctrl button{background:#d6f783;color:#1b3b2e;border-color:#d6f783;font-weight:650}
+.map-ctrl button.ghost{background:transparent;color:#d6f783;border-color:#5d7d6b}
+.map-ctrl label{flex-direction:row;align-items:center;gap:5px;font-size:11px;color:#c9dccd}
+.map-ctrl select{background:#20372f;color:#eef4ec;border-color:#45604f}
+.clock,.phase-badge{display:none}
+input[type=range]{width:100%;accent-color:#8fc257;margin-top:6px}
+
+/* 配时条 + 指标 */
+.plan-bars{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.plan-row{display:grid;grid-template-columns:34px 1fr 52px;align-items:center;gap:8px;font-size:12px}
+.plan-track{background:var(--bg);border-radius:6px;height:18px;overflow:hidden;border:1px solid var(--line)}
+.plan-fill{height:100%;background:linear-gradient(90deg,#2ea89a,#167e72);border-radius:6px;transition:width .4s}
+.plan-val{font-family:Consolas,monospace;text-align:right;color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.metric{background:var(--mint);border-radius:8px;padding:8px 6px;text-align:center}
+.metric b{display:block;font-size:19px;color:var(--teal);font-family:Consolas,monospace}
+.metric span{font-size:10px;color:#4a615c}
+
+/* 收敛曲线 */
+.conv-info{font-size:12px;color:var(--teal);font-weight:600}
+#convergence{width:100%;height:auto;display:block;margin-top:6px;background:#fbfcf8;border:1px solid var(--line);border-radius:8px}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:center;white-space:nowrap}
+th{background:var(--bg);color:var(--muted);font-weight:600;font-size:11px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--mint)}
+td.empty{color:var(--muted);cursor:default}
+td.best{color:var(--teal);font-weight:700}
+tr.current-cfg{background:var(--mint)}
+tr.current-cfg td{border-top:2px solid var(--teal)}
+small.cfg-detail{display:inline-block;margin-top:2px;font-size:10px;font-weight:400;color:var(--muted)}
+/* 对照实验数据过期提示 */
+.stale-flag{font-size:11px;font-weight:600;color:#fff;background:var(--amber);border-radius:20px;padding:3px 10px}
+.stale-flag[hidden]{display:none}
+table.stale{opacity:.45;filter:grayscale(.8)}
+table.stale tbody tr{cursor:default}
+.toggle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.toggle-grid label{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;text-align:center;
+  font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.toggle-grid label:has(input:checked){background:var(--mint);border-color:var(--teal);color:var(--teal);font-weight:600}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:900px){
+  .lab-grid{grid-template-columns:1fr}
+  /* 窄屏恢复单列：清除所有手动网格定位，避免重叠 */
+  #card-map,#card-scene,#card-plan,#card-compare,#card-ablation,#card-north,#card-convergence{
+    grid-column:auto;grid-row:auto;max-width:none;margin:0
+  }
+}
+@media(max-width:640px){
+  header{padding:10px 14px}
+  .hero,.lab{padding-left:14px;padding-right:14px}
+  .metrics,.flow-grid,.toggle-grid{grid-template-columns:repeat(2,1fr)}
+}

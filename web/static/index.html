@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能交通信号配时 · 可视化实验室</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./layout.css"></head>
+<body data-tab="0">
+
+<header>
+  <div class="brand">
+    <span class="logo">🚦</span>
+    <div>
+      <h1>智能交通信号灯自适应控制系统</h1>
+    </div>
+  </div>
+<nav id="pages"><button class="active">01　种群进化</button><button>02　机制与消融</button><button>03　路口仿真</button><button>04　实验结果</button></nav></header>
+<main class="lab">
+<section class="panel card" id="card-scene">
+        <div class="panel-top"><h3>实验参数</h3><span class="tag">model.py + GA</span></div>
+        <div class="row">
+          <label>交通场景
+            <select id="scene">
+              <option>普通时段</option><option selected>早高峰</option><option>不均衡</option>
+            </select>
+          </label>
+          <label>随机种子 <input id="seed" type="number" value="42" min="0" max="9999"></label>
+          <label id="algoLabel">仿真算法
+            <select id="algo">
+              <option value="standard">标准GA</option>
+              <option value="improved" selected>改进GA</option>
+            </select>
+          </label>
+        </div>
+        <div id="flow-sliders" class="flow-grid"></div>
+        <div class="btn-row"><button id="optimize" class="primary">重新优化</button>
+          <button id="flow-boost" class="primary">北向车流 +50%</button>
+          <button id="flow-reset">恢复场景流量</button>
+        </div>
+        <div class="condition-strip" id="condition-strip">正在读取当前条件…</div>
+      </section>
+<div id="notice" role="status"></div>
+<div class="view" id="evolution"><article class="row" id="controls"><button class="primary" id="auto">播放进化</button><button id="prev">上一代</button><button id="next">下一代</button><input type="range" id="gen" min="1" max="28" value="1" aria-label="评价代数"><b id="glabel"></b></article>
+<div class="two"><article><h2>改进 GA · 二元锦标赛选择 → 交叉 → 变异 → 修复</h2><select id="event" aria-label="子代"></select><div class="axis"><b>绿灯 / 秒</b><b>北</b><b>东</b><b>南</b><b>西</b></div><div id="genes"></div></article><article><h2>目标函数 F ↓ · 横轴为评价代数</h2><div id="curve"></div><small>蓝色为标准 GA，绿色为改进 GA。实线表示历史最优，虚线表示当代均值。第 1 代初始种群相同，两组曲线分别重合。每代先评价，再繁殖。最后一次生成的子代未参与本次排名。</small></article></div>
+<article id="pop"></article>
+</div>
+<div class="view" hidden><article id="search">
+<div class="searchRow"><h2>改进 GA · 种群搜索过程</h2>
+<label>横轴 <select id="direction"><option>北向绿灯</option><option>东向绿灯</option><option>南向绿灯</option><option>西向绿灯</option></select></label></div>
+<div class="searchGrid"><div>
+<div class="key">🔵 当代方案　<span>◆ 当代最优</span>　┄ 历代最优轨迹</div>
+<svg id="space" viewBox="0 0 700 320" aria-label="绿灯时长与目标函数散点图"></svg>
+</div><aside>
+<b id="searchGen"></b><div id="fitness"></div><div id="timing"></div>
+<p id="diversity"></p><p>每个点代表一个配时方案，位置越低，目标函数 F 越小。重合点标出个体数。</p>
+<p>动画从父代 A 移向子代，途中位置仅表示过渡。悬停或点击圆点查看四向配时。</p>
+<div id="inspect" aria-live="polite"></div></aside></div>
+<div class="searchRow"><button id="playSearch" class="primary">播放搜索</button><button id="backSearch">上一代</button><button id="nextSearch">下一代</button>
+<input id="seekSearch" type="range" value="1" min="1" aria-label="搜索代数">
+<select id="rateSearch" aria-label="播放速度"><option value="1800">慢速</option><option value="1000" selected>标准</option><option value="500">快速</option></select></div></article><section class="panel card" id="card-ablation">
+        <div class="panel-top"><h3>改进 GA · 消融实验</h3><span class="tag">improved_ga.py</span></div>
+        <p>消融实验按当前种子及后两个连续种子取均值。</p><div class="toggle-grid" id="ablation-toggles">
+          <label data-code="improved_ga.py" data-start="68" data-end="73"><input type="checkbox" id="tg-cross" checked> 自适应交叉</label>
+          <label data-code="improved_ga.py" data-start="75" data-end="79"><input type="checkbox" id="tg-mut" checked> 自适应变异</label>
+          <label data-code="improved_ga.py" data-start="81" data-end="83"><input type="checkbox" id="tg-elite" checked> 精英保留</label>
+          <label data-code="improved_ga.py" data-start="100" data-end="103"><input type="checkbox" id="tg-repair" checked> 可行解修复</label>
+        </div>
+        <div class="btn-row"><button id="ablation-run" class="primary">运行消融对比</button>
+          <button id="ablation-clear" class="ghost">清空表格</button></div>
+        <div class="table-wrap"><table id="ablation-table"><thead><tr>
+          <th>配置</th><th>启用的机制</th><th>首个种子配时</th><th>等待s</th><th>最大排队</th><th>通行量/h</th><th>收敛代数</th><th>实际 F（按种子）</th><th>平均 F ↓</th>
+        </tr></thead><tbody><tr><td colspan="9" class="empty"></td></tr></tbody></table></div>
+      </section></div>
+<div class="view lab-grid" hidden><section class="panel card map-card" id="card-map">
+        <div class="map-head">
+          <h3>路口实时仿真 <span class="tag">signal_state()</span></h3>
+          <span id="status" class="map-status">T+0 s　北向绿灯</span>
+        </div>
+        <div class="map-wrap">
+          <canvas id="intersection" width="680" height="410"></canvas>
+        </div>
+        <div class="map-foot">
+          <small id="queues">排队（辆）　北 0　东 0　南 0　西 0</small>
+          <div class="map-ctrl">
+            <button id="play" class="primary">开始</button>
+            <button id="map-step" class="ghost">单步 ›</button>
+            <label>速度 <select id="speed"><option value="420">慢</option><option value="180" selected>标准</option><option value="60">快</option></select></label>
+          </div>
+        </div>
+        <input type="range" id="timeline" min="0" max="599" value="0" aria-label="仿真时刻">
+        <span id="clock" class="clock">t = 0s</span>
+        <div id="phase-badge" class="phase-badge">准备就绪</div>
+      </section><section class="panel card" id="card-plan">
+        <div class="panel-top"><h3>最优配时方案与指标</h3><span class="tag" id="plan-algo-tag">改进GA</span></div>
+        <div id="plan-bars" class="plan-bars"></div>
+        <div class="metrics" id="metrics"></div>
+      </section><section class="panel card" id="card-convergence">
+        <div class="panel-top"><h3>收敛曲线 · 目标函数 F 随代数下降</h3><span class="tag">GA 主循环</span></div>
+        <div class="row">
+          
+          <span id="conv-info" class="conv-info"></span>
+        </div>
+        <canvas id="convergence" width="1000" height="300"></canvas>
+      </section></div>
+<div class="view" hidden><section class="panel card" id="card-compare">
+        <div class="panel-top"><h3>三种算法 · 全场景对比</h3><span class="tag">main.py</span></div>
+        <div class="btn-row">
+          <button id="compare-run" class="primary">运行全场景对照实验</button>
+          <span id="compare-stale" class="stale-flag" hidden>条件已更改 · 请重新运行</span>
+        </div>
+        <div class="table-wrap"><table id="compare-table"><thead><tr>
+          <th>场景</th><th>算法</th><th>平均等待s</th><th>平均排队</th><th>最大排队</th><th>通行量/h</th><th>收敛代数</th>
+        </tr></thead><tbody><tr><td colspan="7" class="empty"></td></tr></tbody></table></div>
+      </section><section class="panel card" id="card-north">
+        <div class="panel-top"><h3>北向车流 +50% 自适应验证</h3><span class="tag">自动调整绿灯</span></div>
+        <div class="btn-row"><button id="north-run" class="primary">运行验证</button></div>
+        <div class="table-wrap"><table id="north-table"><thead><tr>
+          <th>场景</th><th>流量(北东南西)</th><th>最优配时</th><th>等待s</th><th>通行量/h</th>
+        </tr></thead><tbody><tr><td colspan="5" class="empty"></td></tr></tbody></table></div>
+      </section></div>
+<p class="foot">周期 100 秒 · 四向绿灯共 88 秒　｜　F = 0.5 × 平均等待 + 0.3 × 最大排队 − 0.02 × 通行量，越小越好。</p></main>
+<script src="./browser.js"></script><script src="./search.js"></script><script src="./evolution.js"></script><script src="./app.js"></script></body></html>
+
